@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="x-dns-prefetch-control" content="off">
+  <title>系统架构手册 · 汇能智能档案</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="archive.css">
+</head>
+<body>
+  <header class="mast">
+    <button class="tool" id="menu" aria-label="章节目录" aria-expanded="false" data-icon="menu"></button>
+    <a class="brand" href="#archive" title="全部档案"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><path d="M3 8 16 2l13 6-13 6zM3 15l13 6 13-6M3 22l13 6 13-6"/></svg>汇能智能档案</a>
+    <strong id="book-title">系统架构手册</strong>
+    <span class="classification">内部资料</span>
+    <div class="printing">
+      <button class="tool" id="print" aria-label="打印选项" aria-expanded="false" data-icon="print"><span>打印</span></button>
+      <div id="print-options" hidden>
+        <button data-print="diagram">打印当前图</button>
+        <button data-print="chapter">打印本章及明细</button>
+        <button data-print="all">打印完整手册</button>
+      </div>
+    </div>
+  </header>
+  <button id="shade" aria-label="收起目录" hidden></button>
+  <aside id="rail">
+    <label class="search"><span data-icon="search"></span><input type="search" id="query" aria-label="搜索档案、章节或节点" placeholder="搜索全部档案" autocomplete="off"><kbd>Ctrl K</kbd></label>
+    <a class="library-back" href="#archive" id="back-archive"><span data-icon="previous"></span>全部档案</a>
+    <div class="rail-title" id="rail-title"></div>
+    <nav id="chapters" aria-label="手册目录"></nav>
+    <div class="chapter-foot"><button data-icon="previous" id="prev">上一章</button><button id="next">下一章<span data-icon="next"></span></button></div>
+  </aside>
+  <main id="manual">
+    <div class="intro"><div>
+      <div class="context" id="context"></div>
+      <h1 id="title"></h1><p id="subtitle"></p>
+    </div></div>
+    <section class="work">
+      <div class="canvas">
+        <div class="tools">
+          <div class="legend" aria-label="实施状态">
+            <span class="live">已实现</span><span class="partial">部分实现</span><span class="plan">规划中</span>
+          </div>
+          <div class="zoom">
+            <button id="minus" aria-label="缩小" title="缩小" data-icon="minus"></button>
+            <button id="ratio" title="还原至 100%" aria-label="还原至原始大小">100%</button>
+            <button id="plus" aria-label="放大" title="放大" data-icon="plus"></button>
+            <button id="fit" aria-label="适配全图" title="适配全图" data-icon="fit"></button>
+            <button id="wide" aria-label="适配宽度" title="适配宽度" data-icon="wide"></button>
+            <button id="focus" aria-pressed="false" aria-label="专注视图" title="专注视图" data-icon="focus"></button>
+          </div>
+        </div>
+        <div id="viewport" tabindex="0" aria-label="架构关系图"><div id="paper"></div></div>
+      </div>
+      <aside id="inspector" hidden aria-label="关系明细">
+        <div class="inspect-head"><strong>详情</strong><button id="close" aria-label="关闭详情" data-icon="close"></button></div>
+        <div id="details"></div>
+      </aside>
+    </section>
+    <section class="notes" id="notes" hidden></section>
+  </main>
+  <main id="reading" hidden></main>
+  <div id="print-pages"></div>
+  <script>window.HNChapters = []</script>
+  <script src="overview.js"></script>
+  <script src="station.js"></script>
+  <script src="delivery.js"></script>
+  <script src="operations.js"></script>
+  <script src="documents.js"></script>
+  <script src="archive.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

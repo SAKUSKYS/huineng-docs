@@ -1,0 +1,108 @@
+/* The header follows the reading rail at both desktop sizes and display scale. */
+@media screen and (min-width:881px) {
+  :root { --sidebar:clamp(238px,17vw,440px); --mast-unit:clamp(10px,.586vw,15px) }
+  body:not(.focus) { grid-template-rows:calc(6 * var(--mast-unit)) minmax(0,1fr) }
+  .mast { font-size:var(--mast-unit); gap:0; padding-right:1.3em }
+  .brand { font-size:1.85em; gap:.62em; padding:0 1.08em; flex:none; font-weight:700; letter-spacing:.025em }
+  .brand svg { width:1.73em; height:1.73em }
+  .mast strong { margin:0 .65em; font-size:2.2em; font-weight:700; letter-spacing:0 }
+  .classification { font-size:1.6em; padding-right:1.02em; line-height:1.32; margin-right:.45em }
+  #print { font-size:1.3em; gap:.54em; padding:.45em .62em }
+  #print svg { width:1.32em; height:1.32em }
+  #print-options { top:calc(100% + 6px) }
+}
+.mast strong { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; min-width:0 }
+.brand,.classification,.printing { flex-shrink:0; white-space:nowrap }
+.brand:hover { color:var(--accent) }
+.classification { color:#ffd900; padding-right:1.12em; margin-right:.52em; font-weight:500; letter-spacing:0 }
+#rail .search { margin-bottom:14px }
+.library-back { display:flex; align-items:center; gap:10px; margin:0 10px 16px; padding:9px 10px; color:var(--accent); font-weight:550; font-size:14px }
+.library-back:hover,.record:hover { background:var(--raised) }
+#rail .category { grid-template-columns:1fr auto; font-size:14px; align-items:center }
+.category .seq { font-size:13px }
+.category .seq,.record>span:nth-child(4) { font-variant-numeric:tabular-nums }
+#rail .toc { grid-template-columns:20px 1fr; padding-block:10px }
+#reading { display:block; padding:0; scroll-behavior:auto }
+.catalog { padding:20px 24px 40px }
+.catalog header { display:flex; align-items:baseline; gap:14px; margin:0 0 18px }
+.catalog header span { color:var(--mute); font-size:14px }
+.catalog h1 { font-size:24px; margin:0 }
+.record { display:grid; grid-template-columns:minmax(0,1fr) minmax(110px,18%) minmax(88px,12%) minmax(64px,9%) 20px; gap:12px; align-items:center; padding:12px 18px; background:var(--surface); border-bottom:1px solid var(--edge); font-size:13px; color:var(--mute) }
+.record.fields { position:sticky; top:0; z-index:1; padding-block:10px; font-size:13px; background:var(--raised) }
+.record-name { display:flex; align-items:center; gap:14px; min-width:0; color:var(--text) }
+.record-name>span { min-width:0 }
+.record-name b { display:block; font-size:15px; font-weight:600 }
+.record-name small { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--mute); margin-top:3px; font-size:12px }
+.record-name svg { color:var(--accent); width:20px; height:20px }
+.record:hover b,.record:hover>svg { color:var(--accent) }
+.document { padding:24px clamp(22px,3.2vw,60px) 84px; color:#d8dce1; font-size:15px; line-height:1.9; overflow-wrap:anywhere }
+.document h2,.document h3,.document h4,.document strong { color:var(--text) }
+.document :is(h2,h3,h4)[id] { scroll-margin-top:16px }
+.document h2[id] { scroll-margin-top:90px }
+.document h2 { font-size:26px; margin:6px 0 16px; border-bottom:1px solid var(--edge); padding-bottom:14px }
+.document h3 { margin:30px 0 12px; font-size:20px; line-height:1.5 }
+.document h4 { margin:22px 0 10px; font-size:16px }
+.document :is(p,ul,ol,blockquote) { max-width:78em; margin:0 0 14px }
+.document :is(ol,ul) { padding-left:1.6em }
+.document li { padding-left:.2em; margin-bottom:.35em }
+.document li::marker { color:var(--accent) }
+.document pre { padding:14px 18px; background:var(--surface); overflow:auto; max-width:100%; white-space:pre; line-height:1.6 }
+.document code { font: .91em/1.64 Consolas,monospace }
+.document :not(pre)>code { background:var(--raised); padding:2px 4px }
+.document blockquote { border-left:3px solid var(--accent); margin-left:0; padding-left:18px }
+.document a { color:var(--accent) }
+.document a:hover { text-decoration:underline; text-underline-offset:3px }
+.group-return { font-size:13px }
+.doc-related { margin:28px 0 0; border-top:1px solid var(--edge); padding-top:18px }
+.doc-table { max-width:100%; overflow:auto; margin:12px 0 20px; background:var(--surface) }
+.document table { width:100%; border-collapse:collapse; font-size:14px; text-align:left; line-height:1.65 }
+.document th,.document td { padding:10px 14px; border-bottom:1px solid var(--edge); vertical-align:top; min-width:9em }
+.document th { background:var(--raised); color:var(--text); font-weight:600 }
+.document td:first-child { color:var(--text); font-weight:550 }
+.document tr:hover td { background:var(--raised) }
+@media screen and (max-width:880px) {
+  .catalog,.document { padding:16px }
+  .record { grid-template-columns:minmax(0,1fr) 115px 75px 18px; padding:12px }
+  .record>span:nth-child(3) { display:none }
+  .document h2 { font-size:22px }
+  .document h3 { font-size:18px }
+  .brand { letter-spacing:0 }
+}
+@media screen and (max-width:580px) {
+  .brand { padding-right:8px; font-size:14px }
+  .mast { gap:4px }
+  .mast strong { font-weight:600; letter-spacing:0 }
+  .catalog,.document { padding:14px 12px 40px }
+  .record { grid-template-columns:minmax(0,1fr) 18px; gap:6px; padding-inline:10px }
+  .record>span:nth-child(2),.record>span:nth-child(4),.record.fields { display:none }
+  .record-name { gap:10px }
+  .document table { font-size:13px }
+  .document th,.document td { padding:8px }
+}
+@page document { size:A4 portrait; margin:16mm 13mm }
+@media print {
+  body.text-page #print-pages { page:document }
+  .document,.catalog { padding:0; color:var(--text); font-size:10pt; line-height:1.65 }
+  .document h2 { font-size:16pt }
+  .document h3 { font-size:13pt; margin-top:5mm }
+  .document :is(h2,h3,h4) { break-after:avoid }
+  .document pre { overflow:visible; white-space:pre-wrap; background:#f2f4f6; padding:8pt; word-break:break-word }
+  .document .doc-table { overflow:visible }
+  .document { --raised:#eaf0f4; --accent:#185858 }
+  .document :not(pre)>code { color:#122c39; padding:0 2pt }
+  .document[data-book^="progress"] { line-height:1.5 }
+  .document[data-book^="progress"] h2 { margin:0 0 3mm; padding-bottom:2mm }
+  .document[data-book^="progress"] h3 { margin:3.5mm 0 1.8mm; font-size:12pt }
+  .document[data-book^="progress"] :is(p,ul,ol,.doc-table) { margin:0 0 2.5mm }
+  .document[data-book^="progress"] .doc-related { padding-top:2.5mm }
+  .document[data-book^="progress"] table { table-layout:auto }
+  .document[data-book^="progress"] :is(td,th):first-child { white-space:nowrap }
+  .document table { table-layout:fixed; width:100%; font-size:8.5pt; line-height:1.4 }
+  .document th,.document td { min-width:0; padding:4pt; border:1px solid #d6dbe1; overflow-wrap:anywhere }
+  .document th,.record.fields { background:#edf1f4 }
+  .document a,.record-name svg { color:#185858 }
+  .document tr,.record { break-inside:avoid }
+  .record { padding:6pt; grid-template-columns:1fr 22mm 20mm 14mm; font-size:9pt }
+  .record-name b { font-size:10pt }
+  .record-name small,.group-return,.record>svg { display:none }
+}

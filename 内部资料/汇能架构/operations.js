@@ -1,0 +1,111 @@
+window.HNChapters.push(
+{
+  "id": "ops-local",
+  "title": "本机监测与管理拓扑",
+  "subtitle": "同一台服务器上，监测进程定时记录健康样本，主平台按需汇总版本和状态。两套刷新周期独立。",
+  "status": "live",
+  "nodes": [
+    {"id":"ops-local-1","title":"本机部署清单","sub":"10 个清单服务及 1 个监测进程","col":0,"row":0,"kind":"file","status":"live","detail":"deploy/local.json 列出官网、主平台、四座项目站和四台网关，monitorPort 单独启用节点监测。每台网关按 customerId 绑定一座项目站。","facts":[["官网与主平台","18730、18732"],["节点监测","18733"],["关联字段","customerId、tenantId、projectId"]]},
+    {"id":"ops-local-2","title":"监测进程","sub":"后台按配置周期并发检查","col":1,"row":0,"kind":"service","status":"live","detail":"监测进程对本机目标并发发起 GET，记录结果及延迟。每轮检查用锁避免重叠，手动巡检与定时轮次共用同一把锁。","facts":[["中心示例","每 5 秒检查，超时 2 秒"],["手动检查","两次手动请求至少相隔 3 秒"]]},
+    {"id":"ops-local-3","title":"服务健康接口","sub":"核对角色、实例与组件状态","col":2,"row":0,"kind":"service","status":"live","detail":"客户站可以分别报告前端、数据库、业务接口和采集状态。网关报告接口及采集组件。监测服务自检使用轻量存活接口。","facts":[["普通服务","GET /api/service-health"],["监测服务自身","GET /api/health"],["响应上限","64 KiB"]]},
+    {"id":"ops-local-4","title":"健康结果判定","sub":"可用、降级、不可达与未知","col":3,"row":0,"kind":"control","status":"live","detail":"组件异常或服务主动报告降级时记为 degraded。连接中断、超时、非成功响应、无效数据或实例不符可被记为 down。监测样本过期时改为 unknown。","facts":[["及时性","有效期为两倍检查周期加超时"],["示例","5 秒周期、2 秒超时对应 12 秒"]]},
+    {"id":"ops-local-5","title":"客户版本与交付","sub":"读取正在运行的服务身份","col":0,"row":1,"kind":"service","status":"live","detail":"主平台额外读取客户站管理清单和网关交付摘要，核对客户实例、项目、网关归属和模式。版本来自运行中的进程，磁盘上的候选版本不能代表当前运行版本。","facts":[["版本接口","/api/management/v1/manifest"],["网关交付","/api/delivery"],["本机探测","site_link.probe"]]},
+    {"id":"ops-local-6","title":"拓扑数据合并","sub":"按需取样，多个查看者共用","col":1,"row":1,"kind":"control","status":"live","detail":"访问拓扑时，主平台缓存本机联络结果约 60 秒，约每 5 秒复用一次监测摘要。较新的健康结果可更新状态，身份无法确认时不会被普通健康结果覆盖。","facts":[["实现","provider/topology.py"],["联络缓存","60 秒"],["状态缓存","5 秒"]]},
+    {"id":"ops-local-7","title":"监测状态查询","sub":"从本地监测进程读取快照","col":2,"row":1,"kind":"service","status":"live","detail":"主平台代理固定监测路径，读取本机目标状态和事件。检查失败时保留可诊断的错误信息，不接受浏览器指定任意上游地址。","facts":[["查询","GET /api/service-status"],["手动触发","POST /api/service-status/check"],["并发或过快","HTTP 429"]]},
+    {"id":"ops-local-8","title":"监测历史库","sub":"按服务保存结果和状态变化","col":3,"row":1,"kind":"db","status":"live","detail":"节点监测写入 data/supervision.sqlite3，保存整套服务的采样、组件详情和状态变化。各项目的运行诊断另存于本站业务库旁的 .runtime.sqlite 文件。","facts":[["服务采样","service_samples，保留约 25 小时"],["最新详情","service_details"],["状态事件","service_events，近 30 天且最多约 1000 条"]]},
+    {"id":"ops-local-9","title":"远程站点缓存","sub":"可选 · 只保留最后有效摘要","col":0,"row":2,"kind":"db","status":"live","detail":"远程站点由独立联络进程主动报告，中心从接收缓存合并结果。中心不会为了画图主动访问现场的业务端口，也不会将远程摘要当成本机逐轮监测样本。","facts":[["来源","Receiver.snapshot()"],["方式","connection 为 remote"]]},
+    {"id":"ops-local-10","title":"主平台拓扑图","sub":"显示基础服务和客户节点","col":1,"row":2,"kind":"user","status":"live","detail":"拓扑按客户归属展示站点、版本、网关、设备摘要和最近联络时间。远程站点没有可直接打开的本机端口，缺失的统计项应保留为空。","facts":[["请求","GET /api/topology"],["响应分区","infrastructure、sites"],["时间字段","generatedAt、lastContactAt"]]},
+    {"id":"ops-local-11","title":"本机运行状态页","sub":"查看组件详情和状态变化","col":2,"row":2,"kind":"user","status":"live","detail":"先看目标编号与最近检查时间，再核对异常组件及前后状态。显示的延迟来自本机 HTTP 检查，不代表现场仪表采样耗时。","facts":[["历史摘要","最近 60 个采样点"],["事件列表","当前目标最近最多 100 条"],["检查时间","checkedAt"]]},
+    {"id":"ops-local-12","title":"近一天统计","sub":"按采样次数统计健康比例","col":3,"row":2,"kind":"control","status":"live","detail":"健康率取近 24 小时 healthy 样本占比。平均延迟排除 down 样本。没有观测的时间段不能当成正常运行时长，亦无法据此计算精确停机分钟数。","facts":[["健康率","uptime24h"],["平均延迟","avgLatency24h"],["样本数","samples24h"]]}
+  ],
+  "edges": [
+    {"from":"ops-local-1","to":"ops-local-2","label":"加载目标","status":"live","detail":"读取清单和监测参数。工作站、集中管理和独立站的部署结构可以不同，只有实际配置的目标进入监测列表。"},
+    {"from":"ops-local-2","to":"ops-local-3","label":"轮询健康","status":"live","detail":"直接向清单指定的 127.0.0.1 端口发起请求，记录从请求发出到读取并校验响应的用时。"},
+    {"from":"ops-local-3","to":"ops-local-4","label":"校验响应","status":"live","detail":"检查 HTTP 状态、JSON 结构、实例标识、报告时间和组件结果，避免把端口有响应直接判为正常。"},
+    {"from":"ops-local-4","to":"ops-local-8","label":"保存一轮","status":"live","detail":"将服务样本和最新详情写入同一轮事务。状态发生变化时追加事件记录。"},
+    {"from":"ops-local-1","to":"ops-local-5","label":"绑定实例","status":"live","detail":"以清单中的站点和网关角色为依据检查实际运行进程。只有网关明确归属此站点才参与合并。"},
+    {"from":"ops-local-5","to":"ops-local-6","label":"补充版本","status":"live","detail":"本机探测读取运行版本和交付时间，避免从菜单打开次数推断联络次数。"},
+    {"from":"ops-local-8","to":"ops-local-7","label":"读取快照","status":"live","detail":"按当前目标筛选状态、组件、事件和滚动统计。若重启后尚无新样本，旧记录不作为当前健康结论。"},
+    {"from":"ops-local-7","to":"ops-local-6","label":"合并状态","status":"live","detail":"主平台读取监测摘要并比对检查时间，允许本机服务异常在下一次版本探测前显示。"},
+    {"from":"ops-local-6","to":"ops-local-10","label":"输出拓扑","status":"live","detail":"将本机站点和基础服务组织为拓扑数据，并附最近联络与检查时间。"},
+    {"from":"ops-local-9","to":"ops-local-10","label":"合并远端","status":"live","detail":"将最后一次有效远程心跳按中心时钟判断时效后并入站点列表。"},
+    {"from":"ops-local-7","to":"ops-local-11","label":"呈现详情","status":"live","detail":"查看健康分项、延迟和状态变更，必要时触发一次手动检查。"},
+    {"from":"ops-local-8","to":"ops-local-12","label":"滚动统计","status":"live","detail":"使用最近一天的样本求健康比例和平均延迟，历史保留略长于统计窗口。"},
+    {"from":"ops-local-12","to":"ops-local-11","label":"核对指标","status":"live","detail":"结合样本数、最近成功时间、连续失败次数判断统计结果是否有代表性。"}
+  ],
+  "notes": ["18732 主平台展示服务运维状态。18731 综合站另向三个演示子站查询业务汇总，原始遥测由各站接收。","独立现场只配置客户站与网关时，没有本机主平台和监测进程。可选的联络进程负责把运行摘要送往远端中心。"]
+},
+{
+  "id": "ops-heartbeat",
+  "title": "远程联络与身份校验",
+  "subtitle": "现场主动发送最少必要的状态信息。中心按本站凭据、身份和时间顺序逐层核对，保存后才确认。",
+  "status": "live",
+  "nodes": [
+    {"id":"ops-heartbeat-1","title":"现场联络配置","sub":"与正式站点清单分开保存","col":0,"row":0,"kind":"file","status":"live","detail":"现场独立配置文件指定站点编号、租户、项目、客户端口及网关编号、模式和端口。目的地址只配置中心来源，发送路径由程序固定。","facts":[["示例","deploy/field.link.local.json"],["周期","默认 60 秒，可设 30 至 3600 秒整数"],["入口","site_link.py --config 指定配置"]]},
+    {"id":"ops-heartbeat-2","title":"独立联络进程","sub":"与站点和网关分开启停","col":1,"row":0,"kind":"service","status":"live","detail":"现场按周期采集摘要。使用 --once 可以仅联系一次。失败后等待下一个周期，发送当时的最新状态。此进程不收控制命令，不接收浏览器任务。","facts":[["实现","site_link.SiteLink"],["可选 Linux 服务","huineng-heartbeat.service"]]},
+    {"id":"ops-heartbeat-3","title":"本机身份探测","sub":"匹配客户实例、版本和网关","col":2,"row":0,"kind":"control","status":"live","detail":"从校验过的本机回环端口读取站点及网关状态。实际身份与配置不一致时停止当次上报。服务无法连接时仍可报告 down，中心由此区分现场服务故障和链路失联。","facts":[["站点","/api/service-health 和 /api/management/v1/manifest"],["网关","/api/service-health 和 /api/delivery"]]},
+    {"id":"ops-heartbeat-4","title":"白名单摘要","sub":"只携带身份、时间和运行状态","col":3,"row":0,"kind":"file","status":"live","detail":"发送端从原响应选择固定字段，舍弃设备明细与任意扩展内容。受限部署或真实接入没有提供设备统计时，数量和时间可以为空。","facts":[["外层字段","id、tenantId、projectId、sentAt、report"],["汇总","状态、版本、设备数、在线数、最近采样时间"],["网关","编号、模式、状态、交付标志和最近确认时间"]]},
+    {"id":"ops-heartbeat-5","title":"中心站点登记","sub":"按站保存本地绑定配置","col":0,"row":1,"kind":"file","status":"live","detail":"中心读取部署清单旁的联络配置，登记可接收站点。站点与网关编号不能和既有实例冲突，每站使用独立凭据。站点名称和客户名称由中心配置提供。","facts":[["清单示例","deploy/center.example.links.local.json"],["密钥来源","tokenEnv 或 tokenFile，二选一"],["缺少配置","不加载远程节点"]]},
+    {"id":"ops-heartbeat-6","title":"接收端身份核对","sub":"凭据与报文中的站点必须一致","col":1,"row":1,"kind":"control","status":"live","detail":"接收端先根据唯一的 Bearer 凭据识别登记站点，再逐一比对站点、租户、项目及绑定网关的编号和模式。凭据错误或站点不符时拒绝更新。","facts":[["认证失败","HTTP 401"],["站点编号与凭据不匹配","HTTP 403"],["多站隔离","不允许多个站点复用相同令牌"]]},
+    {"id":"ops-heartbeat-7","title":"中心回环入口","sub":"主平台仅处理固定心跳路径","col":2,"row":1,"kind":"service","status":"live","detail":"中心 HTTP 服务仅允许本机来源。正式跨机部署需要另配可信的 HTTPS 入口，将固定路径转至中心回环服务，正确设置内部 Host 并去除转发来源头。","facts":[["接收路径","POST /internal/site-heartbeat/v1"],["示例内部端口","19032"],["未配置接收器","HTTP 404"]]},
+    {"id":"ops-heartbeat-8","title":"跨机安全传输","sub":"HTTPS 入口需现场配置","col":3,"row":1,"kind":"service","status":"partial","detail":"客户端使用系统信任链和主机名校验，不跟随跳转。隔离测试已用临时证书完成端到端联调。正式域名、证书、网络策略和反向代理须由部署方配置。","facts":[["正式传输","HTTPS"],["允许明文的例外","显式 127.0.0.1，仅本机测试或本机隧道"],["部署边界","不在安装包内自动签发公网证书"]]},
+    {"id":"ops-heartbeat-9","title":"格式与时间检查","sub":"限制字段、大小、时差与顺序","col":0,"row":2,"kind":"control","status":"live","detail":"仅接受长度明确、字段和类型符合约定的 JSON。接收时间与发送时间的绝对差不得超过 90 秒，同一站点新报文的 sentAt 必须大于上次成功值。","facts":[["报文上限","4096 字节"],["校时","两端毫秒时间戳"],["重复或倒序","HTTP 409"]]},
+    {"id":"ops-heartbeat-10","title":"最近有效状态","sub":"持久化摘要和去重时间","col":1,"row":2,"kind":"db","status":"live","detail":"中心在锁内比较最新发送时间，把经验证的受限摘要及中心接收时间写入临时文件，再原子替换状态文件。成功落盘才更新内存，重启时重新核对配置。","facts":[["位置","部署清单目录下的 .runtime"],["文件名","联络配置文件去掉 .json 后加 .state.json"],["失败","HTTP 503，保留上一次有效状态"]]},
+    {"id":"ops-heartbeat-11","title":"中心确认响应","sub":"保存成功才返回成功标志","col":2,"row":2,"kind":"service","status":"live","detail":"中心只返回简短确认。现场要求 HTTP 200 和仅含 ok 为真的 JSON。错误响应、跳转或无法解析响应体均视为本次联络未成功。","facts":[["成功响应","HTTP 200"],["动作边界","无命令下发、无配置回写"]]},
+    {"id":"ops-heartbeat-12","title":"周期与失败处理","sub":"不积压离线期间的摘要","col":3,"row":2,"kind":"control","status":"live","detail":"本次联络结束后再等待配置周期。中心恢复可用后，以最新现场状态更新拓扑。失败不会停止客户站或采集网关，历史仍由现场保存。","facts":[["单次联络","--once 返回进程退出码"],["复核","现场时间和中心 lastContactAt"]]}
+  ],
+  "edges": [
+    {"from":"ops-heartbeat-1","to":"ops-heartbeat-2","label":"加载配置","status":"live","detail":"校验本机端口、中心地址、网关模式、联络周期和令牌来源。令牌内容不写入前端或日志。"},
+    {"from":"ops-heartbeat-2","to":"ops-heartbeat-3","label":"本机探测","status":"live","detail":"访问固定的本机只读路径。联络不读取实时点表、账户资料或原始历史数据。"},
+    {"from":"ops-heartbeat-3","to":"ops-heartbeat-4","label":"提取摘要","status":"live","detail":"按固定字段重建报文，关键信息不一致会中止该次发送，不能将错误站点的数据冒充为本站数据。"},
+    {"from":"ops-heartbeat-4","to":"ops-heartbeat-8","label":"发往中心","status":"live","detail":"将本站凭据置于请求头，使用 HTTPS 连接指定中心。凭据不放入 URL、摘要字段或业务菜单。"},
+    {"from":"ops-heartbeat-8","to":"ops-heartbeat-7","label":"限定转发","status":"partial","detail":"HTTPS 入口只需转发固定的 POST 路径。只在本机隔离测试或受控隧道内使用回环 HTTP。"},
+    {"from":"ops-heartbeat-7","to":"ops-heartbeat-6","label":"交给接收器","status":"live","detail":"主平台确认请求方法、路径与回环来源后交给 Receiver，其他接口不参与远程联络。"},
+    {"from":"ops-heartbeat-5","to":"ops-heartbeat-6","label":"对照登记","status":"live","detail":"登记信息决定哪些站点可以上报、应使用哪份凭据以及允许何种网关归属，站名不能靠上报报文更改。"},
+    {"from":"ops-heartbeat-6","to":"ops-heartbeat-9","label":"校验报文","status":"live","detail":"身份凭据通过后，检查请求体、精确字段、时间及设备计数。拒绝额外字段和错误类型。"},
+    {"from":"ops-heartbeat-9","to":"ops-heartbeat-10","label":"按序保存","status":"live","detail":"同站并发请求串行比较时间。重复或早于最近一次成功报文的请求不能覆盖已有状态。"},
+    {"from":"ops-heartbeat-10","to":"ops-heartbeat-11","label":"提交成功","status":"live","detail":"仅在最近状态成功持久化后确认。存储不可写时返回错误，中心不虚增联络次数。"},
+    {"from":"ops-heartbeat-11","to":"ops-heartbeat-12","label":"检查响应","status":"live","detail":"确认响应沿同一条请求连接返回。现场不解析执行任何运维命令。"}
+  ],
+  "notes": ["现场上报凭据、网关数据通道凭据和客户登录会话分别管理。运维拓扑只显示本地登记和汇总状态。","已用临时证书验证 HTTPS 心跳、中心重启和网关停启，也验证了未受信任的证书和错误主机名被拒绝。生产入口仍需按实际环境部署。"]
+},
+{
+  "id": "ops-diagnosis",
+  "title": "延迟、失联与故障排查",
+  "subtitle": "按行选择症状，从中心接收时间逐步定位至现场实例、交付结果和具体测点。以下联络阈值只用于远程节点。",
+  "status": "live",
+  "nodes": [
+    {"id":"ops-diagnosis-1","title":"等待首次联络","sub":"pending，尚无有效上报","col":0,"row":0,"kind":"control","status":"live","detail":"中心已登记该站点，但当前配置没有一份可用的成功记录。首次启动、刚变更绑定、配置未生效和心跳尚未到达都可能出现这一状态。","facts":[["检查项","lastContactAt 为空"],["解释","不能据此判断客户服务停机"]]},
+    {"id":"ops-diagnosis-2","title":"核对现场进程","sub":"确认联络进程独立运行","col":1,"row":0,"kind":"user","status":"live","detail":"先在现场确认联络进程是否启动、配置路径是否正确、令牌来源是否可读取。按需用单次联络测试，避免把令牌内容打印出来。","facts":[["配置路径","deploy/field.link.local.json"],["单次验证","site_link.py --config 指定配置，再加 --once"]]},
+    {"id":"ops-diagnosis-3","title":"检查入口和绑定","sub":"核对主机名、路径、实例与身份","col":2,"row":0,"kind":"control","status":"live","detail":"先排查证书有效性、主机名、地址与反代转发，再核对中心加载的清单名称、站点编号和凭据。网关编号、归属、模式或项目不符也会导致无法完成联络。","facts":[["404","路径错误或未启用接收器"],["401","未通过凭据验证"],["403","来源校验失败或本站编号不符"]]},
+    {"id":"ops-diagnosis-4","title":"确认首次到达","sub":"查看中心实际接收时间","col":3,"row":0,"kind":"service","status":"live","detail":"在主平台读取拓扑，确认目标站点编号、租户、联络时间和现场上报状态。站点进入 online 后，还应另查客户服务与网关是否健康。","facts":[["接口","GET /api/topology"],["成功依据","lastContactAt 有值且在有效窗口"]]},
+    {"id":"ops-diagnosis-5","title":"联络出现延迟","sub":"delayed，达到两倍周期","col":0,"row":1,"kind":"control","status":"live","detail":"中心以当前时刻减去最近一次成功接收时间计算联络年龄。达到两倍周期但未到三倍时标记延迟，仍可显示最后一份摘要中的状态。","facts":[["默认周期","60 秒"],["延迟窗口","120 秒至不足 180 秒"]]},
+    {"id":"ops-diagnosis-6","title":"排查周期与时钟","sub":"对照现场及中心两份配置","col":1,"row":1,"kind":"user","status":"live","detail":"检查 intervalSeconds 是否一致，确认两端校时。发送端每次联络完成后再等待下个周期，本地探测和网络耗时也会增加间隔。","facts":[["报文时差上限","90 秒"],["重复、倒序","HTTP 409"],["时间格式","Unix 毫秒"]]},
+    {"id":"ops-diagnosis-7","title":"排查拒收原因","sub":"查看状态码及中心存储空间","col":2,"row":1,"kind":"service","status":"live","detail":"如果入口已收到请求但成功时间不动，检查请求头、报文长度、内容类型、必需字段和状态文件写入权限。被拒的报告不能刷新 lastContactAt。","facts":[["400","长度、字段、绑定或时间错误"],["413 / 415","超出体积限制或类型不符"],["503","中心暂时无法保存状态"]]},
+    {"id":"ops-diagnosis-8","title":"复核下一次联络","sub":"观察时间是否继续向前","col":3,"row":1,"kind":"user","status":"live","detail":"再次收到有效报文后，中心将站点联络状态更新为在线。需要确认连续几个周期能持续收到报告，不能只看页面是否还显示旧版本号。","facts":[["对照字段","lastContactAt、release"],["注意","界面刷新次数不等于心跳次数"]]},
+    {"id":"ops-diagnosis-9","title":"现场节点失联","sub":"offline，达到三倍周期","col":0,"row":2,"kind":"control","status":"live","detail":"距上次成功联络满三个周期时，中心标记失联。若中心时间发生回拨使接收时间领先当前超过一秒，也按失联处理。此时现场实际运行状况未知。","facts":[["默认阈值","180 秒"],["异常时钟","联络年龄小于负 1 秒"]]},
+    {"id":"ops-diagnosis-10","title":"区分旧值与现状","sub":"服务和网关状态显示未知","col":1,"row":2,"kind":"control","status":"live","detail":"失联时客户服务与网关的当前状态均显示 unknown。最近版本、设备数量和采样时间可作为上次记录查看，不能把旧统计当作当前实时值。","facts":[["保留记录","上次有效摘要"],["当前状态","unknown"]]},
+    {"id":"ops-diagnosis-11","title":"回现场核实","sub":"分别查看客户、网关和通信","col":2,"row":2,"kind":"user","status":"live","detail":"在现场本机核对客户站健康接口、网关交付结果、最近样本和历史趋势。若本站有新值而中心无新心跳，优先排查联络进程和跨机链路。","facts":[["客户站","/api/service-health"],["网关","/api/delivery"],["数据证据","本站测点时间与历史"]]},
+    {"id":"ops-diagnosis-12","title":"恢复后比对记录","sub":"中心时间与现场时间用途不同","col":3,"row":2,"kind":"db","status":"live","detail":"中心重启可从受限状态文件恢复上次成功接收时间。恢复联网后应收到新摘要。若需要确认失联期间是否持续采集，请查询现场历史。","facts":[["联络时间","中心收到报告的时刻"],["采样时间","现场实际样本的时刻"],["交付时间","上次获确认的推送帧发送时刻"]]},
+    {"id":"ops-diagnosis-13","title":"联络正常但有故障","sub":"online 仅表示近期联系成功","col":0,"row":3,"kind":"control","status":"live","detail":"最近一次有效报告仍在两个周期内，中心可与联络进程正常通信。报告中站点或网关仍可能为 down、degraded 或 unknown。","facts":[["默认在线窗口","联络年龄小于 120 秒且未异常回拨"],["诊断轴","linkStatus 与 status 分开"]]},
+    {"id":"ops-diagnosis-14","title":"客户服务异常","sub":"先看版本、接口及数据库","col":1,"row":3,"kind":"service","status":"live","detail":"站点 down 时检查本机端口和进程。降级时查看客户站健康报告中的前端、业务接口、数据库和采集组件。身份未知时先核实项目及实例绑定。","facts":[["接口","/api/service-health"],["版本","/api/management/v1/manifest"]]},
+    {"id":"ops-diagnosis-15","title":"网关交付异常","sub":"检查发送时间和回执","col":2,"row":3,"kind":"service","status":"live","detail":"核对网关、绑定实例与模式。收不到确认时检查接收端。恢复后查待确认、补传和过期帧数。跨机链路中断时，项目端缓存的队列快照可能过期。","facts":[["实时","attempts、failures、lastDeliveredAt"],["队列","在网关查 outbox.pending、replayed、expired"]]},
+    {"id":"ops-diagnosis-16","title":"仪表数据异常","sub":"核对源时间、质量与设备点表","col":3,"row":3,"kind":"device","status":"live","detail":"网关已收到空帧确认时也可能显示连接正常。对照每个测点的时间、质量和数值，区分缺测、超龄和真实电流越限，再定位需检查的设备。","facts":[["设备上报时效","30 秒内"],["配电房入口","/#/points?quality=stale"],["告警记录","/#/alarms"]]}
+  ],
+  "edges": [
+    {"from":"ops-diagnosis-1","to":"ops-diagnosis-2","label":"查首次运行","status":"live","detail":"有中心登记且从未成功接收时，先确认现场确实运行了联络进程。"},
+    {"from":"ops-diagnosis-2","to":"ops-diagnosis-3","label":"核对入口","status":"live","detail":"单次联络失败时检查 HTTPS 入口、反代路径和绑定。故障排查只记录必要的状态信息。"},
+    {"from":"ops-diagnosis-3","to":"ops-diagnosis-4","label":"确认入站","status":"live","detail":"通过中心拓扑复核本站最近联络时间，不以 HTTP 端口可连作为验收条件。"},
+    {"from":"ops-diagnosis-5","to":"ops-diagnosis-6","label":"查时间差","status":"live","detail":"有效心跳间隔由周期、探测与网络耗时共同决定。先核对配置和系统时钟。"},
+    {"from":"ops-diagnosis-6","to":"ops-diagnosis-7","label":"定位拒收","status":"live","detail":"时间配置正确仍未更新时，需要区分请求未到中心、中心拒收和状态保存失败。"},
+    {"from":"ops-diagnosis-7","to":"ops-diagnosis-8","label":"验证恢复","status":"live","detail":"修复后让现场重新发送最新摘要，并观察中心接收时间连续推进。"},
+    {"from":"ops-diagnosis-9","to":"ops-diagnosis-10","label":"标明旧值","status":"live","detail":"到达失联阈值后清除对当前状态的推断，保留上次有效记录供查看。"},
+    {"from":"ops-diagnosis-10","to":"ops-diagnosis-11","label":"现场核实","status":"live","detail":"中心没有新证据时，通过站内运行状态和业务数据判断现场影响范围。"},
+    {"from":"ops-diagnosis-11","to":"ops-diagnosis-12","label":"比对历史","status":"live","detail":"对照中心联络中断时段与现场样本时间，区分联络中断和真实采集停顿。"},
+    {"from":"ops-diagnosis-13","to":"ops-diagnosis-14","label":"查客户站","status":"live","detail":"先看客户站能否响应及组件健康，再判断是否由采集组件引起降级。"},
+    {"from":"ops-diagnosis-14","to":"ops-diagnosis-15","label":"查数据流","status":"live","detail":"客户服务可访问但测点不更新时，查看推送是否成功，特别是最近一次成功时间。"},
+    {"from":"ops-diagnosis-15","to":"ops-diagnosis-16","label":"查测点","status":"live","detail":"已有有效回执仍出现缺测时，再对照原始设备上报、点号映射与数据质量。"}
+  ],
+  "notes": ["按故障所在行从左向右阅读。远程状态由中心接收时间计算，本机服务则按健康检查结果判断，不共用三周期规则。","默认 60 秒心跳在第 120 秒进入延迟，第 180 秒进入失联。调节周期后两道阈值按比例改变。"]
+}
+);
