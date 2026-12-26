@@ -1,5 +1,11 @@
 # 汇能智能项目文档
 
+**© 2026 SAKUSKY · 保留权利**　[许可范围](LICENSE) · [非商业条款](LICENSES/HSL-NC-1.0.md) · [商业条款](LICENSES/HSL-Commercial-1.0.md) · [第三方声明](THIRD_PARTY_NOTICES.md)
+
+协作限于已授权的项目任务。非商业使用须有明确的版本声明，商业使用须另行书面授权。
+
+[授权办理指引与空白表单](内部资料/软件许可/README.md)
+
 本仓库保存开发与验收说明、接口约定、调研记录、平台关系图和内部架构手册。内部资料仅限项目成员使用。
 
 ## 还原目录
@@ -18,4 +24,4 @@
 历史记录中的本机服务地址、截图和备份路径仅供追溯。对应服务需另行启动，`.qa/`、数据库、运行配置和凭据不随文档分发。早期开发方案中的私人会话链接已移除。
 
 
-[六仓还原步骤与脚本](https://github.com/SAKUSKYS/huineng-platform/tree/dev-20261226.1/workspace) · 开发快照 `dev-20261226.1`
+[六仓还原步骤与脚本](https://github.com/SAKUSKYS/huineng-platform/tree/dev-20261226.2/workspace) · 许可快照 `dev-20261226.2`
